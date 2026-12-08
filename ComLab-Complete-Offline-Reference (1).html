@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComLab Complete Offline Code Reference (USB Edition)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --sidebar-bg: #1e293b;
+      --sidebar-hover: #334155;
+      --primary: #04aa6d;
+      --primary-dark: #038a58;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --topbar-bg: #282a35;
+      --note-bg: #fffbeb;
+      --note-border: #f59e0b;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --sidebar-bg: #0b1120;
+      --sidebar-hover: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --note-bg: #1e1b18;
+      --note-border: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--topbar-bg);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--primary);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 600; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-box {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      min-width: 240px;
+      font-size: 13px;
+    }
+    .search-box::placeholder { color: #94a3b8; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #334155; }
+    .btn-secondary:hover { background: #475569; }
+
+    nav.lang-bar {
+      background: #1d2a35;
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid #334155;
+    }
+    nav.lang-bar button {
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      padding: 10px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    nav.lang-bar button:hover { background: #00000040; }
+    nav.lang-bar button.active { background: var(--primary); color: #fff; }
+
+    .workspace { display: flex; flex: 1; overflow: hidden; }
+    aside {
+      width: 270px;
+      background: var(--sidebar-bg);
+      color: #e2e8f0;
+      overflow-y: auto;
+      padding: 10px 0;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .aside-title {
+      padding: 6px 16px 10px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    aside button {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: block;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    aside button:hover { background: var(--sidebar-hover); }
+    aside button.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+    main { flex: 1; overflow-y: auto; padding: 20px; }
+    .content-card {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .nav-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .topic-meta {
+      display: inline-block;
+      background: rgba(4, 170, 109, 0.14);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .content-card h2 { font-size: 23px; margin-bottom: 10px; }
+    .content-card p { line-height: 1.65; color: var(--muted); margin-bottom: 14px; font-size: 15px; }
+
+    .tip-box {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: rgba(4, 170, 109, 0.1); font-weight: 700; }
+    code.inline {
+      background: rgba(148, 163, 184, 0.22);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .example-box {
+      background: rgba(148, 163, 184, 0.11);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      border-radius: 6px;
+      margin-top: 16px;
+    }
+    .example-box h3 { font-size: 16px; margin-bottom: 10px; }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .example-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 1080px;
+      height: 85vh;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      background: var(--topbar-bg);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+    .sandbox-grid textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      padding: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+    }
+    .sandbox-grid iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .workspace { flex-direction: column; }
+      aside { width: 100%; max-height: 190px; border-right: none; border-bottom: 1px solid var(--border); }
+      .sandbox-grid { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">COMLAB</span>
+      <h1>Complete Offline Code Reference</h1>
+    </div>
+    <div class="controls">
+      <input id="searchInput" class="search-box" type="text" placeholder="Search 40+ topics, tags, commands..." />
+      <button class="btn btn-secondary" id="themeBtn">Dark Mode</button>
+      <button class="btn" id="downloadBtn">Save Copy for USB</button>
+    </div>
+  </header>
+
+  <nav class="lang-bar" id="langBar"></nav>
+
+  <div class="workspace">
+    <aside>
+      <div class="aside-title" id="sidebarHeader">Topics</div>
+      <div id="topicList"></div>
+    </aside>
+    <main>
+      <div class="content-card" id="lessonCard"></div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="sandboxModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>Offline Live Try-It Editor (HTML / CSS / JS)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="runSandboxBtn">Run Code</button>
+          <button class="btn btn-secondary" id="closeSandboxBtn">Close</button>
+        </div>
+      </div>
+      <div class="sandbox-grid">
+        <textarea id="sandboxCode" spellcheck="false"></textarea>
+        <iframe id="sandboxFrame" title="Offline Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REFERENCE_DATA = [
+      // ==================== HTML (8 Topics) ====================
+      {
+        lang: "HTML",
+        title: "1. HTML Introduction & Boilerplate",
+        summary: "HTML (HyperText Markup Language) defines the structure and content of webpages using nested tags. Browsers render HTML directly from local files (file://) without internet.",
+        tip: "Always name your main entry file index.html and keep assets in relative subfolders (e.g., css/, js/, img/) so USB transfers never break paths.",
+        rows: [
+          ["<!DOCTYPE html>", "Declares HTML5 document type for modern browsers"],
+          ["<html lang='en'>", "Root container specifying document language"],
+          ["<meta charset='UTF-8'>", "Supports all Unicode symbols and characters"],
+          ["<meta name='viewport' ...>", "Makes layout responsive on mobile and desktop screens"],
+          ["<title>", "Sets the browser tab title"],
+          ["<body>", "Holds all visible page elements"]
+        ],
+        runnable: true,
+        code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComLab Offline Starter</title>
+</head>
+<body>
+  <h1>Hello, Computer Lab!</h1>
+  <p>Running 100% offline from local storage or USB.</p>
+</body>
+</html>`
+      },
+      {
+        lang: "HTML",
+        title: "2. Headings, Paragraphs & Text Formatting",
+        summary: "Use semantic text tags to organize titles, paragraphs, bold emphasis, inline code, and line breaks cleanly.",
+        tip: "Use only one <h1> per page for the main title, followed by <h2> and <h3> for subsections.",
+        rows: [
+          ["<h1> to <h6>", "Section headings from largest (h1) to smallest (h6)"],
+          ["<p>", "Block-level paragraph with automatic top/bottom margin"],
+          ["<strong> / <b>", "Important bold text (strong adds semantic weight)"],
+          ["<em> / <i>", "Emphasized italic text"],
+          ["<code> / <pre>", "Inline monospace code vs. preformatted code block"],
+          ["<br> / <hr>", "Single line break and horizontal divider rule"]
+        ],
+        runnable: true,
+        code: `<h1>Main Lesson Title</h1>
+<h2>Subtopic Overview</h2>
+<p>Use <strong>strong</strong> for key terms and <em>em</em> for emphasis.</p>
+<p>Inline command: <code>git status</code></p>
+<hr>
+<pre>Line 1: Preserves spaces
+Line 2: And line breaks</pre>`
+      },
+      {
+        lang: "HTML",
+        title: "3. Links, Anchors & Navigation",
+        summary: "Anchor tags (<a>) link between local HTML files, jump to section IDs on the same page, or trigger file downloads.",
+        tip: "For offline multi-page sites, always use relative links like href='lessons/css.html' instead of starting with a leading slash '/'.",
+        rows: [
+          ["<a href='page2.html'>", "Relative link to another local HTML page"],
+          ["<a href='#section1'>", "Jumps smoothly to an element with id='section1'"],
+          ["target='_blank'", "Opens link in a new browser tab"],
+          ["download='notes.txt'", "Prompts browser to download the linked file"],
+          ["mailto:user@example.com", "Opens default email client"]
+        ],
+        runnable: true,
+        code: `<nav>
+  <a href="#part1">Jump to Part 1</a> |
+  <a href="#part2">Jump to Part 2</a>
+</nav>
+<h3 id="part1" style="margin-top:40px;">Part 1: Local Links</h3>
+<p>Relative paths work across Windows, Linux, and macOS USB drives.</p>
+<h3 id="part2" style="margin-top:40px;">Part 2: Bookmarks</h3>
+<p>Anchor IDs let students jump straight to reference sections.</p>`
+      },
+      {
+        lang: "HTML",
+        title: "4. Images, Audio & Video",
+        summary: "Embed local images, audio clips, and MP4 videos directly inside webpages with fallback text and controls.",
+        tip: "Include width/height attributes or CSS max-width: 100% to prevent large images from overflowing narrow screens.",
+        rows: [
+          ["<img src='pic.png' alt='desc'>", "Displays an image; alt text shows if file is missing"],
+          ["<figure> / <figcaption>", "Wraps an image with a visible caption"],
+          ["<audio controls>", "Embeds an audio player (MP3, WAV, OGG)"],
+          ["<video controls width='400'>", "Embeds a local MP4/WebM video player"],
+          ["loading='lazy'", "Defers off-screen image loading for speed"]
+        ],
+        runnable: true,
+        code: `<figure>
+  <svg width="220" height="80" style="border:1px solid #ccc; border-radius:6px;">
+    <rect width="220" height="80" fill="#04aa6d" />
+    <text x="24" y="46" fill="#fff" font-size="18" font-family="Arial">Offline SVG Graphic</text>
+  </svg>
+  <figcaption>Figure 1: Inline SVG works offline with zero external files.</figcaption>
+</figure>`
+      },
+      {
+        lang: "HTML",
+        title: "5. Lists (Ordered, Unordered & Description)",
+        summary: "HTML supports bulleted lists (<ul>), numbered steps (<ol>), and term-definition lists (<dl>).",
+        tip: "Lists can be nested inside <li> items to build multi-level menus or outlines.",
+        rows: [
+          ["<ul><li>...</li></ul>", "Unordered bulleted list"],
+          ["<ol type='1|A|i'>", "Ordered list with numbers, letters, or Roman numerals"],
+          ["<ol start='5'>", "Starts numbering from a custom integer"],
+          ["<dl><dt><dd>", "Description list with term (<dt>) and definition (<dd>)"]
+        ],
+        runnable: true,
+        code: `<h3>Lab Checklist (Ordered)</h3>
+<ol type="A">
+  <li>Boot workstation</li>
+  <li>Insert USB drive</li>
+  <li>Open index.html</li>
+</ol>
+<h3>Glossary (Description List)</h3>
+<dl>
+  <dt><strong>HTML</strong></dt>
+  <dd>Markup language for webpage structure.</dd>
+  <dt><strong>CSS</strong></dt>
+  <dd>Stylesheet language for visual presentation.</dd>
+</dl>`
+      },
+      {
+        lang: "HTML",
+        title: "6. Tables (thead, tbody, colspan, rowspan)",
+        summary: "Structured tables display tabular records, schedules, and comparison matrices with merged cells when needed.",
+        tip: "Always separate header rows in <thead> and data rows in <tbody> for clean CSS styling.",
+        rows: [
+          ["<table>", "Table wrapper element"],
+          ["<thead> / <tbody> / <tfoot>", "Semantic header, body, and footer row groups"],
+          ["<tr>", "Table row"],
+          ["<th> / <td>", "Header cell vs. standard data cell"],
+          ["colspan='2'", "Merges a cell horizontally across 2 columns"],
+          ["rowspan='2'", "Merges a cell vertically across 2 rows"]
+        ],
+        runnable: true,
+        code: `<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse; width:100%;">
+  <thead>
+    <tr style="background:#04aa6d; color:#fff;">
+      <th>Room</th>
+      <th>Subject</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2">Lab 101</td>
+      <td>Web Development</td>
+      <td>8:00 - 10:00 AM</td>
+    </tr>
+    <tr>
+      <td>Database Systems</td>
+      <td>10:00 - 12:00 PM</td>
+    </tr>
+  </tbody>
+</table>`
+      },
+      {
+        lang: "HTML",
+        title: "7. Forms, Input Types & Validation",
+        summary: "HTML5 provides built-in input types and validation attributes (required, min, max, pattern) that validate user input before JavaScript even runs.",
+        tip: "Pair every <input> with a <label for='id'> so clicking the label focuses the input.",
+        rows: [
+          ["type='text|password|email'", "Text, masked password, and email inputs"],
+          ["type='number|date|color'", "Numeric spinner, date picker, and color picker"],
+          ["type='radio' / 'checkbox'", "Single-choice radio group vs. multi-choice checkboxes"],
+          ["<textarea rows='4'>", "Multi-line text box"],
+          ["<select><option>", "Dropdown selection list"],
+          ["required / placeholder", "Enforces non-empty field and shows hint text"]
+        ],
+        runnable: true,
+        code: `<form onsubmit="event.preventDefault(); document.getElementById('msg').textContent='Form validated locally!';">
+  <label for="sname">Full Name:</label><br>
+  <input id="sname" type="text" required placeholder="Enter name"><br><br>
+  <label for="bday">Exam Date:</label><br>
+  <input id="bday" type="date" required><br><br>
+  <label><input type="checkbox" required> Confirm offline submission</label><br><br>
+  <button type="submit">Submit</button>
+  <p id="msg" style="color:green; font-weight:bold;"></p>
+</form>`
+      },
+      {
+        lang: "HTML",
+        title: "8. Semantic Layout & Accessibility",
+        summary: "Semantic HTML5 tags clearly describe each section of a webpage to browsers, screen readers, and developers.",
+        tip: "Replace generic <div id='header'> blocks with <header>, <nav>, <main>, <section>, <article>, and <footer>.",
+        rows: [
+          ["<header>", "Introductory banner or top navigation wrapper"],
+          ["<nav>", "Primary navigation links container"],
+          ["<main>", "Dominant unique content of the document"],
+          ["<section> / <article>", "Thematic grouping vs. self-contained entry"],
+          ["<aside>", "Sidebar notes, links, or callouts"],
+          ["<footer>", "Bottom copyright, credits, or metadata"]
+        ],
+        runnable: true,
+        code: `<header style="background:#282a35; color:#fff; padding:10px;">Site Header</header>
+<main style="padding:12px; background:#f8fafc;">
+  <article>
+    <h2>Semantic Article</h2>
+    <p>Easier to read, maintain, and style consistently.</p>
+  </article>
+</main>
+<footer style="background:#e2e8f0; padding:8px; font-size:12px;">ComLab 2026</footer>`
+      },
+
+      // ==================== CSS (6 Topics) ====================
+      {
+        lang: "CSS",
+        title: "1. CSS Selectors & Specificity",
+        summary: "Selectors match HTML elements to apply style rules. Specificity determines which rule wins when multiple rules target the same element (Inline > ID > Class > Tag).",
+        tip: "Prefer reusable .class selectors over #id selectors for styling so styles stay modular.",
+        rows: [
+          ["* { }", "Universal selector matching every element"],
+          ["p, h1 { }", "Group selector applying rules to multiple tags"],
+          [".btn { }", "Class selector (reusable across many elements)"],
+          ["#main { }", "ID selector (unique per page)"],
+          ["div > p { }", "Direct child combinator"],
+          ["a:hover / input:focus", "Pseudo-classes for interactive states"]
+        ],
+        runnable: true,
+        code: `<style>
+  .pill { padding: 6px 14px; border-radius: 20px; border: 1px solid #04aa6d; background: #fff; cursor: pointer; }
+  .pill:hover { background: #04aa6d; color: #fff; }
+</style>
+<button class="pill">Hover Over Me</button>`
+      },
+      {
+        lang: "CSS",
+        title: "2. Box Model, Sizing & Overflow",
+        summary: "Every element is a rectangular box made of Content, Padding, Border, and Margin. Setting box-sizing: border-box keeps width calculations predictable.",
+        tip: "Add * { box-sizing: border-box; } at the top of every stylesheet so padding never unexpectedly widens boxes.",
+        rows: [
+          ["box-sizing: border-box;", "Includes padding and border inside width/height"],
+          ["margin: 10px auto;", "Centers a block element horizontally when width is set"],
+          ["padding: 12px 16px;", "Top/bottom 12px, left/right 16px inner spacing"],
+          ["border: 2px solid #333;", "Width, style, and color of outer border"],
+          ["border-radius: 8px;", "Rounds corners of the element box"],
+          ["overflow: auto | hidden;", "Controls scrollbars or clipping when content overflows"]
+        ],
+        runnable: true,
+        code: `<style>
+  .box-demo {
+    box-sizing: border-box;
+    width: 280px;
+    padding: 16px;
+    border: 3px solid #04aa6d;
+    margin: 10px auto;
+    border-radius: 8px;
+    background: #f0fdf4;
+  }
+</style>
+<div class="box-demo">Centered 280px box with border-box sizing.</div>`
+      },
+      {
+        lang: "CSS",
+        title: "3. Colors, Variables & Typography",
+        summary: "CSS custom properties (--variables) let you define a theme palette once and switch between Light and Dark modes instantly.",
+        tip: "Always provide fallback system fonts (e.g., 'Segoe UI', Arial, sans-serif) for offline reliability.",
+        rows: [
+          ["--primary: #04aa6d;", "Declares a reusable CSS custom property"],
+          ["color: var(--primary);", "Reads a CSS variable value"],
+          ["rgba(0, 0, 0, 0.5)", "Color with alpha transparency (0 to 1)"],
+          ["font-size: 1rem;", "Relative to root font size (typically 16px)"],
+          ["line-height: 1.6;", "Improves paragraph readability"],
+          ["text-align: center | left;", "Horizontal text alignment"]
+        ],
+        runnable: true,
+        code: `<style>
+  :root { --accent: #2563eb; }
+  .banner {
+    background: var(--accent);
+    color: #fff;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    border-radius: 6px;
+  }
+</style>
+<div class="banner">Styled with CSS Custom Properties (--accent)</div>`
+      },
+      {
+        lang: "CSS",
+        title: "4. CSS Flexbox (1D Layouts)",
+        summary: "Flexbox arranges elements along a single horizontal row or vertical column with flexible spacing and alignment.",
+        tip: "Use gap instead of margins between flex items for cleaner spacing.",
+        rows: [
+          ["display: flex;", "Turns a container into a flex layout"],
+          ["flex-direction: row | column;", "Sets main axis direction"],
+          ["justify-content: space-between;", "Distributes items along main axis"],
+          ["align-items: center;", "Aligns items vertically on cross axis"],
+          ["flex-wrap: wrap;", "Allows items to wrap onto multiple lines"],
+          ["flex: 1;", "Allows item to grow and share available space equally"]
+        ],
+        runnable: true,
+        code: `<style>
+  .flex-nav { display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 6px; }
+  .flex-links { display: flex; gap: 12px; }
+</style>
+<div class="flex-nav">
+  <strong>Brand</strong>
+  <div class="flex-links"><span>Home</span><span>Docs</span><span>Lab</span></div>
+</div>`
+      },
+      {
+        lang: "CSS",
+        title: "5. CSS Grid (2D Layouts)",
+        summary: "CSS Grid creates responsive multi-column dashboards and card grids with minimal code.",
+        tip: "repeat(auto-fit, minmax(180px, 1fr)) automatically adapts column counts to any screen width without media queries.",
+        rows: [
+          ["display: grid;", "Enables 2D grid formatting"],
+          ["grid-template-columns", "Defines column tracks (e.g., 1fr 1fr 1fr)"],
+          ["repeat(auto-fit, minmax(...))", "Creates responsive wrapping columns"],
+          ["gap: 14px;", "Sets row and column gutter spacing"],
+          ["grid-column: span 2;", "Makes an item span across 2 columns"]
+        ],
+        runnable: true,
+        code: `<style>
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .g-item { background: #04aa6d; color: #fff; padding: 18px; text-align: center; border-radius: 6px; font-weight: bold; }
+</style>
+<div class="grid-cards">
+  <div class="g-item">Card 1</div>
+  <div class="g-item">Card 2</div>
+  <div class="g-item">Card 3</div>
+  <div class="g-item">Card 4</div>
+</div>`
+      },
+      {
+        lang: "CSS",
+        title: "6. Positioning, Transitions & Media Queries",
+        summary: "Control sticky headers, floating badges, smooth hover transitions, and mobile breakpoints.",
+        tip: "An element with position: absolute positions itself relative to the nearest parent with position: relative.",
+        rows: [
+          ["position: relative | absolute;", "Offsets element or anchors child overlays"],
+          ["position: sticky; top: 0;", "Sticks header to top while scrolling"],
+          ["z-index: 50;", "Controls vertical stacking layer order"],
+          ["transition: all 0.2s ease;", "Animates property changes smoothly"],
+          ["@media (max-width: 768px)", "Applies mobile-specific styles below 768px"]
+        ],
+        runnable: true,
+        code: `<style>
+  .badge-wrap { position: relative; display: inline-block; padding: 12px 20px; background: #e2e8f0; border-radius: 6px; }
+  .dot { position: absolute; top: -6px; right: -6px; background: #ef4444; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 99px; }
+</style>
+<div class="badge-wrap">Inbox <span class="dot">3</span></div>`
+      },
+
+      // ==================== JavaScript (6 Topics) ====================
+      {
+        lang: "JavaScript",
+        title: "1. Variables, Data Types & Operators",
+        summary: "Modern JavaScript uses const by default and let when reassignment is needed. Avoid var to prevent function-scope bugs.",
+        tip: "Always use strict equality (=== and !==) instead of loose equality (==) to avoid unexpected type coercion.",
+        rows: [
+          ["const PI = 3.14;", "Block-scoped constant reference"],
+          ["let score = 0;", "Block-scoped reassignable variable"],
+          ["typeof x", "Returns data type ('string', 'number', 'boolean', 'object')"],
+          ["`Hello ${name}`", "Template literal for multi-line strings and interpolation"],
+          ["=== / !==", "Strict value + type comparison"],
+          ["?? / ?.", "Nullish coalescing and optional chaining operators"]
+        ],
+        runnable: true,
+        code: `<pre id="js1"></pre>
+<script>
+  const lab = "ComLab 1";
+  let capacity = 35;
+  const status = capacity > 30 ? "Large Lab" : "Standard Lab";
+  document.getElementById("js1").textContent = \`\${lab}: \${capacity} seats (\${status})\`;
+<\/script>`
+      },
+      {
+        lang: "JavaScript",
+        title: "2. Functions, Arrow Functions & Closures",
+        summary: "Functions encapsulate reusable logic. Arrow functions provide concise syntax and lexical 'this' binding.",
+        tip: "Set default parameter values like function greet(name = 'Guest') to handle missing arguments safely.",
+        rows: [
+          ["function add(a, b) { }", "Standard hoisted function declaration"],
+          ["const add = (a, b) => a + b;", "Concise arrow function expression"],
+          ["function fn(x = 10)", "Default parameter fallback"],
+          ["...args", "Rest parameter collecting remaining arguments as an array"]
+        ],
+        runnable: true,
+        code: `<pre id="js2"></pre>
+<script>
+  const computeAverage = (...grades) => {
+    const sum = grades.reduce((acc, n) => acc + n, 0);
+    return (sum / grades.length).toFixed(2);
+  };
+  document.getElementById("js2").textContent = "Average: " + computeAverage(88, 92, 85, 95);
+<\/script>`
+      },
+      {
+        lang: "JavaScript",
+        title: "3. Arrays & High-Order Methods",
+        summary: "Master map(), filter(), find(), some(), and reduce() to transform datasets without mutating original arrays.",
+        tip: "Use [...arr] spread syntax to clone an array before calling sort() so you don't mutate the original list.",
+        rows: [
+          ["arr.push(x) / arr.pop()", "Adds or removes element at the end"],
+          ["arr.map(x => ...)", "Creates a new array by transforming every element"],
+          ["arr.filter(x => ...)", "Returns elements passing a boolean test"],
+          ["arr.find(x => ...)", "Returns the first matching element (or undefined)"],
+          ["arr.reduce((acc, x) => ...)", "Reduces array into a single total or object"],
+          ["[...a, ...b]", "Merges arrays cleanly using spread syntax"]
+        ],
+        runnable: true,
+        code: `<pre id="js3"></pre>
+<script>
+  const items = [
+    { name: "Mouse", price: 250 },
+    { name: "Keyboard", price: 650 },
+    { name: "USB 32GB", price: 320 }
+  ];
+  const affordable = items.filter(i => i.price < 500).map(i => i.name);
+  document.getElementById("js3").textContent = "Under 500: " + affordable.join(", ");
+<\/script>`
+      },
+      {
+        lang: "JavaScript",
+        title: "4. Objects & Destructuring",
+        summary: "Objects store structured key-value properties. Destructuring extracts properties cleanly into local variables.",
+        tip: "Use Object.entries(obj) to loop over both keys and values simultaneously.",
+        rows: [
+          ["const { name, age } = user;", "Object destructuring assignment"],
+          ["Object.keys(obj)", "Returns array of property names"],
+          ["Object.values(obj)", "Returns array of property values"],
+          ["Object.entries(obj)", "Returns array of [key, value] pairs"],
+          ["{ ...obj, updated: true }", "Clones and updates an object immutably"]
+        ],
+        runnable: true,
+        code: `<pre id="js4"></pre>
+<script>
+  const pc = { id: "PC-04", cpu: "i5", ram: "16GB" };
+  const { id, ram } = pc;
+  document.getElementById("js4").textContent = \`Workstation \${id} has \${ram} RAM.\`;
+<\/script>`
+      },
+      {
+        lang: "JavaScript",
+        title: "5. DOM Manipulation & Events",
+        summary: "Select elements, update text/classes dynamically, and respond to user clicks, keyboard input, and form submissions.",
+        tip: "Use textContent instead of innerHTML when inserting untrusted user text to prevent HTML/script injection.",
+        rows: [
+          ["document.querySelector('.cls')", "Selects first matching CSS selector"],
+          ["document.querySelectorAll('li')", "Returns NodeList of all matching elements"],
+          ["el.textContent = '...'", "Safely updates plain text inside element"],
+          ["el.classList.toggle('active')", "Adds or removes a CSS class"],
+          ["document.createElement('li')", "Creates a new DOM node in memory"],
+          ["el.addEventListener('input', fn)", "Fires on every keystroke in an input"]
+        ],
+        runnable: true,
+        code: `<input id="liveIn" placeholder="Type something...">
+<p>Mirrored output: <strong id="liveOut">...</strong></p>
+<script>
+  document.getElementById("liveIn").addEventListener("input", (e) => {
+    document.getElementById("liveOut").textContent = e.target.value || "...";
+  });
+<\/script>`
+      },
+      {
+        lang: "JavaScript",
+        title: "6. Offline Storage (localStorage & JSON)",
+        summary: "Save student progress, notes, or checklists directly inside the browser using localStorage—no server or internet required.",
+        tip: "localStorage only stores strings, so always wrap objects with JSON.stringify() and JSON.parse().",
+        rows: [
+          ["localStorage.setItem(k, v)", "Saves a key-value string pair persistently"],
+          ["localStorage.getItem(k)", "Reads a saved value (returns null if absent)"],
+          ["localStorage.removeItem(k)", "Deletes a specific key"],
+          ["JSON.stringify(data)", "Serializes JS object/array to JSON text"],
+          ["JSON.parse(str)", "Parses JSON text back into a JS object"]
+        ],
+        runnable: true,
+        code: `<button id="saveNote">Save Offline Note</button>
+<p id="noteStatus"></p>
+<script>
+  const key = "comlab_demo_note";
+  const statusEl = document.getElementById("noteStatus");
+  statusEl.textContent = "Saved: " + (localStorage.getItem(key) || "None yet");
+  document.getElementById("saveNote").onclick = () => {
+    const val = "Saved at " + new Date().toLocaleTimeString();
+    localStorage.setItem(key, val);
+    statusEl.textContent = "Saved: " + val;
+  };
+<\/script>`
+      },
+
+      // ==================== Python (5 Topics) ====================
+      {
+        lang: "Python",
+        title: "1. Python Basics, Types & Strings",
+        summary: "Python uses clean indentation (4 spaces) to define blocks and dynamic typing for variables.",
+        tip: "Use f-strings (f'Score: {score:.2f}') for fast, readable string formatting.",
+        rows: [
+          ["print(val, end=' ')", "Prints output with custom ending"],
+          ["input('Prompt: ')", "Reads string input from standard console"],
+          ["int() / float() / str()", "Explicit type conversion functions"],
+          ["s.strip() / s.split(',')", "Trims whitespace and splits string into list"],
+          ["s[0:4] / s[::-1]", "String slicing and reversal"]
+        ],
+        runnable: false,
+        code: `course = "  Python Programming  ".strip()
+students = 28
+passing_rate = 92.857
+print(f"Course: {course} | Students: {students} | Pass: {passing_rate:.1f}%")`
+      },
+      {
+        lang: "Python",
+        title: "2. Control Flow & Loops",
+        summary: "Combine if/elif/else conditions with for and while loops, enumerate(), and zip().",
+        tip: "Use enumerate(items, start=1) instead of manual counter variables when numbering items.",
+        rows: [
+          ["if / elif / else:", "Multi-branch conditional logic"],
+          ["for i, v in enumerate(lst):", "Iterates with both index and value"],
+          ["for a, b in zip(l1, l2):", "Iterates two lists in parallel"],
+          ["range(start, stop, step)", "Generates integer sequence"],
+          ["break / continue", "Exits loop or skips current iteration"]
+        ],
+        runnable: false,
+        code: `names = ["Ana", "Ben", "Cara"]
+scores = [91, 74, 88]
+
+for idx, (name, score) in enumerate(zip(names, scores), start=1):
+    remark = "PASS" if score >= 75 else "FAIL"
+    print(f"{idx}. {name}: {score} ({remark})")`
+      },
+      {
+        lang: "Python",
+        title: "3. Lists, Tuples, Sets & Dictionaries",
+        summary: "Choose the right built-in collection: lists for ordered mutable items, tuples for fixed records, sets for unique values, and dicts for key-value lookups.",
+        tip: "Use dict.get('key', default) to avoid KeyError when a key might be missing.",
+        rows: [
+          ["[x*2 for x in nums if x > 0]", "List comprehension with filter"],
+          ["set(items)", "Removes duplicate elements automatically"],
+          ["d.get('key', 'N/A')", "Safe dictionary lookup with fallback"],
+          ["d.items() / d.keys()", "Iterates dictionary key-value pairs"],
+          ["sorted(lst, key=lambda x: x[1])", "Sorts records by custom key"]
+        ],
+        runnable: false,
+        code: `raw_tags = ["html", "css", "html", "python", "css"]
+unique_tags = sorted(set(raw_tags))
+squares = {n: n**2 for n in range(1, 6)}
+print("Unique:", unique_tags)
+print("Squares:", squares)`
+      },
+      {
+        lang: "Python",
+        title: "4. Functions, Modules & Exception Handling",
+        summary: "Organize code into functions with type hints and handle runtime errors gracefully using try/except blocks.",
+        tip: "Catch specific exceptions like ValueError or FileNotFoundError instead of bare except:.",
+        rows: [
+          ["def fn(a: int, b: int = 1) -> int:", "Function with type annotations and default value"],
+          ["*args / **kwargs", "Accepts variable positional and keyword arguments"],
+          ["try / except ValueError:", "Catches and handles specific errors"],
+          ["finally:", "Always executes cleanup code"],
+          ["import math, random, datetime", "Standard offline Python library modules"]
+        ],
+        runnable: false,
+        code: `def safe_divide(a: float, b: float) -> float | None:
+    try:
+        return a / b
+    except ZeroDivisionError:
+        print("Error: Cannot divide by zero.")
+        return None
+
+print(safe_divide(10, 2))
+print(safe_divide(10, 0))`
+      },
+      {
+        lang: "Python",
+        title: "5. File Handling (TXT, CSV, JSON) & SQLite",
+        summary: "Python includes built-in csv, json, and sqlite3 modules—ideal for offline desktop apps with zero external packages.",
+        tip: "Always pass encoding='utf-8' when opening text, CSV, or JSON files.",
+        rows: [
+          ["with open('a.txt', 'r', encoding='utf-8')", "Context manager that auto-closes file"],
+          ["json.dump(obj, f, indent=2)", "Saves structured data to JSON file"],
+          ["csv.DictReader(f)", "Reads CSV rows as dictionaries"],
+          ["sqlite3.connect('lab.db')", "Creates/opens a single-file offline SQL database"]
+        ],
+        runnable: false,
+        code: `import json, sqlite3
+
+data = [{"id": 1, "pc": "PC-01", "ok": True}]
+with open("inventory.json", "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+
+conn = sqlite3.connect("comlab.db")
+conn.execute("CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, user TEXT)")
+conn.execute("INSERT INTO logs (user) VALUES (?)", ("Student01",))
+conn.commit()
+conn.close()`
+      },
+
+      // ==================== SQL (4 Topics) ====================
+      {
+        lang: "SQL",
+        title: "1. Database & Table DDL (CREATE, ALTER, DROP)",
+        summary: "Data Definition Language (DDL) creates and modifies database schemas, primary keys, foreign keys, and constraints.",
+        tip: "Use NOT NULL, UNIQUE, and DEFAULT constraints to keep table data clean.",
+        rows: [
+          ["CREATE TABLE name (...)", "Creates a new relational table"],
+          ["PRIMARY KEY", "Uniquely identifies each row"],
+          ["FOREIGN KEY (col) REFERENCES t(id)", "Enforces referential integrity across tables"],
+          ["ALTER TABLE t ADD col TYPE", "Adds a new column to an existing table"],
+          ["DROP TABLE IF EXISTS t", "Deletes a table safely"]
+        ],
+        runnable: false,
+        code: `CREATE TABLE courses (
+  course_id INT PRIMARY KEY,
+  code VARCHAR(20) UNIQUE NOT NULL,
+  title VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE enrollments (
+  enroll_id INT PRIMARY KEY,
+  student_name VARCHAR(100) NOT NULL,
+  course_id INT,
+  grade DECIMAL(5,2) DEFAULT 0.00,
+  FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);`
+      },
+      {
+        lang: "SQL",
+        title: "2. SELECT, WHERE, ORDER BY & LIMIT",
+        summary: "Query specific columns, filter rows using comparison/pattern operators, and sort results.",
+        tip: "Avoid SELECT * in production queries—list exact column names for clarity and speed.",
+        rows: [
+          ["SELECT col1, col2 FROM tbl", "Retrieves specified columns"],
+          ["WHERE col BETWEEN 75 AND 100", "Inclusive range filter"],
+          ["WHERE name LIKE 'San%'", "Pattern match (% = wildcard, _ = single char)"],
+          ["WHERE col IN ('IT', 'CS')", "Matches any value in a list"],
+          ["ORDER BY grade DESC", "Sorts descending (ASC is default)"],
+          ["LIMIT 10 OFFSET 0", "Paginates query output"]
+        ],
+        runnable: false,
+        code: `SELECT student_name, grade
+FROM enrollments
+WHERE grade >= 75
+  AND student_name LIKE '%a%'
+ORDER BY grade DESC
+LIMIT 10;`
+      },
+      {
+        lang: "SQL",
+        title: "3. INSERT, UPDATE & DELETE",
+        summary: "Data Manipulation Language (DML) inserts new rows, updates existing records, and removes obsolete entries.",
+        tip: "Always test your WHERE clause with a SELECT query before running UPDATE or DELETE!",
+        rows: [
+          ["INSERT INTO t (c1, c2) VALUES (...)", "Inserts one or more rows"],
+          ["UPDATE t SET c1 = val WHERE id = 1", "Updates matching rows"],
+          ["DELETE FROM t WHERE id = 1", "Deletes matching rows"]
+        ],
+        runnable: false,
+        code: `INSERT INTO courses (course_id, code, title)
+VALUES (101, 'CS101', 'Intro to Computing'),
+       (102, 'IT202', 'Web Systems');
+
+UPDATE enrollments
+SET grade = 94.50
+WHERE enroll_id = 1;
+
+DELETE FROM enrollments
+WHERE grade < 50;`
+      },
+      {
+        lang: "SQL",
+        title: "4. JOINs, Aggregations & GROUP BY",
+        summary: "Combine normalized tables with JOINs and calculate totals, averages, and counts per group.",
+        tip: "Use HAVING (not WHERE) to filter results after GROUP BY aggregation.",
+        rows: [
+          ["INNER JOIN", "Only rows matching in both tables"],
+          ["LEFT JOIN", "All rows from left table + matching right rows"],
+          ["COUNT() / SUM() / AVG()", "Aggregate summary functions"],
+          ["MIN() / MAX()", "Smallest and largest values"],
+          ["GROUP BY col HAVING COUNT(*) > 1", "Groups rows and filters aggregated groups"]
+        ],
+        runnable: false,
+        code: `SELECT c.code, c.title,
+       COUNT(e.enroll_id) AS student_count,
+       ROUND(AVG(e.grade), 2) AS avg_grade
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.code, c.title
+HAVING COUNT(e.enroll_id) >= 1;`
+      },
+
+      // ==================== PHP (4 Topics) ====================
+      {
+        lang: "PHP",
+        title: "1. PHP Syntax, Variables & Strings",
+        summary: "PHP scripts run on local web servers (XAMPP, Laragon, WAMP) and output dynamic HTML.",
+        tip: "Use .= to append strings and htmlspecialchars() whenever echoing user-supplied text.",
+        rows: [
+          ["<?php ... ?>", "Standard PHP code block"],
+          ["$var = 'text';", "Variables start with $ and are case-sensitive"],
+          ["$a . $b", "String concatenation operator"],
+          ["isset($x) / empty($x)", "Checks if variable is defined or empty"],
+          ["htmlspecialchars($str)", "Prevents XSS when printing user input"]
+        ],
+        runnable: false,
+        code: `<?php
+$labName = "ComLab 3";
+$pcCount = 40;
+echo "<h2>" . htmlspecialchars($labName) . " (" . $pcCount . " PCs)</h2>";
+?>`
+      },
+      {
+        lang: "PHP",
+        title: "2. PHP Indexed & Associative Arrays",
+        summary: "PHP arrays act as both ordered lists and key-value maps, with rich built-in helper functions.",
+        tip: "Use foreach ($arr as $key => $val) to iterate cleanly without manual index tracking.",
+        rows: [
+          ["$arr = ['a', 'b'];", "Indexed array"],
+          ["$user = ['id' => 1, 'role' => 'admin'];", "Associative key-value array"],
+          ["count($arr)", "Returns number of elements"],
+          ["in_array('a', $arr)", "Checks if a value exists in array"],
+          ["json_encode($arr)", "Converts PHP array to JSON string"]
+        ],
+        runnable: false,
+        code: `<?php
+$student = [
+    "id" => "2026-104",
+    "name" => "Paolo Cruz",
+    "grade" => 90
+];
+foreach ($student as $k => $v) {
+    echo htmlspecialchars("$k: $v") . "<br>";
+}
+?>`
+      },
+      {
+        lang: "PHP",
+        title: "3. Handling GET & POST Forms",
+        summary: "Read submitted form fields via $_POST or URL query parameters via $_GET.",
+        tip: "Always check $_SERVER['REQUEST_METHOD'] === 'POST' before processing form submissions.",
+        rows: [
+          ["$_POST['name']", "Reads form field submitted via method='POST'"],
+          ["$_GET['q']", "Reads URL query parameter (e.g., ?q=html)"],
+          ["trim($_POST['name'])", "Removes leading/trailing whitespace"],
+          ["header('Location: done.php'); exit;", "Redirects after successful POST"]
+        ],
+        runnable: false,
+        code: `<?php
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $name = trim($_POST["student_name"] ?? "");
+    if ($name !== "") {
+        echo "Registered: " . htmlspecialchars($name);
+    }
+}
+?>`
+      },
+      {
+        lang: "PHP",
+        title: "4. PHP PDO Secure MySQL Queries",
+        summary: "Use PDO prepared statements with bound parameters (?) to prevent SQL injection attacks.",
+        tip: "Never concatenate $_POST variables directly into SQL strings—always use prepare() + execute().",
+        rows: [
+          ["new PDO($dsn, $user, $pass)", "Connects to MySQL or SQLite database"],
+          ["$pdo->prepare('SELECT ... WHERE id = ?')", "Compiles parameterized SQL template"],
+          ["$stmt->execute([$id])", "Safely binds parameters and runs query"],
+          ["$stmt->fetchAll(PDO::FETCH_ASSOC)", "Fetches all rows as associative arrays"]
+        ],
+        runnable: false,
+        code: `<?php
+$pdo = new PDO("mysql:host=localhost;dbname=comlab;charset=utf8mb4", "root", "");
+$stmt = $pdo->prepare("SELECT id, name FROM students WHERE section = ?");
+$stmt->execute(["BSIT-2A"]);
+$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+echo json_encode($rows);
+?>`
+      },
+
+      // ==================== C / C++ (4 Topics) ====================
+      {
+        lang: "C / C++",
+        title: "1. C++ Program Structure, I/O & Data Types",
+        summary: "C++ compiles to fast native machine code. Standard console I/O uses cin and cout from <iostream>.",
+        tip: "Use getline(cin, fullName) when reading strings that contain spaces.",
+        rows: [
+          ["#include <iostream>", "Standard input/output stream header"],
+          ["int / double / char / bool / string", "Core primitive and string types"],
+          ["cout << x << '\n';", "Prints output to console"],
+          ["cin >> x;", "Reads single whitespace-delimited token"],
+          ["getline(cin, str);", "Reads an entire line including spaces"]
+        ],
+        runnable: false,
+        code: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string name;
+    int score;
+    cout << "Enter name: ";
+    getline(cin, name);
+    cout << "Enter score: ";
+    cin >> score;
+    cout << name << " scored " << score << endl;
+    return 0;
+}`
+      },
+      {
+        lang: "C / C++",
+        title: "2. Conditionals, Loops & Functions",
+        summary: "Control program execution with if/else, switch, for/while loops, and pass-by-reference (&) functions.",
+        tip: "Pass large objects or vectors as const vector<int>& to avoid unnecessary copying.",
+        rows: [
+          ["if / else if / else", "Conditional branching"],
+          ["switch (choice) { case 1: ... break; }", "Multi-way constant branching"],
+          ["for (int i = 0; i < n; i++)", "Counter-controlled loop"],
+          ["void swapVals(int& a, int& b)", "Pass-by-reference modifies caller variables"]
+        ],
+        runnable: false,
+        code: `#include <iostream>
+using namespace std;
+
+int factorial(int n) {
+    int res = 1;
+    for (int i = 2; i <= n; i++) res *= i;
+    return res;
+}
+
+int main() {
+    cout << "5! = " << factorial(5) << endl;
+    return 0;
+}`
+      },
+      {
+        lang: "C / C++",
+        title: "3. Arrays, Vectors & STL Algorithms",
+        summary: "std::vector provides a dynamic, bounds-safe array that grows automatically.",
+        tip: "Include <algorithm> to use sort(v.begin(), v.end()) in O(n log n) time.",
+        rows: [
+          ["#include <vector>", "Dynamic array container header"],
+          ["vector<int> v = {4, 1, 9};", "Initializes dynamic integer vector"],
+          ["v.push_back(7);", "Appends element to end"],
+          ["v.size()", "Returns current element count"],
+          ["sort(v.begin(), v.end());", "Sorts vector in ascending order"]
+        ],
+        runnable: false,
+        code: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> nums = {42, 15, 88, 23};
+    nums.push_back(60);
+    sort(nums.begin(), nums.end());
+    for (int x : nums) cout << x << " ";
+    return 0;
+}`
+      },
+      {
+        lang: "C / C++",
+        title: "4. Pointers, Structs & File I/O",
+        summary: "Group related fields with struct and read/write local files using <fstream>.",
+        tip: "Prefer references (&) or smart pointers over raw new/delete to avoid memory leaks.",
+        rows: [
+          ["struct Student { ... };", "Groups heterogeneous fields into one type"],
+          ["int* ptr = &x;", "Stores memory address of variable x"],
+          ["ofstream out('data.txt');", "Writes text to a local file"],
+          ["ifstream in('data.txt');", "Reads text from a local file"]
+        ],
+        runnable: false,
+        code: `#include <iostream>
+#include <fstream>
+using namespace std;
+
+struct PC {
+    int number;
+    string status;
+};
+
+int main() {
+    PC p1{1, "Available"};
+    ofstream file("pc_status.txt");
+    file << "PC-" << p1.number << ": " << p1.status << "\n";
+    file.close();
+    return 0;
+}`
+      },
+
+      // ==================== Java (4 Topics) ====================
+      {
+        lang: "Java",
+        title: "1. Java Class Structure, Types & Scanner",
+        summary: "Java is strongly typed and object-oriented. File names must match the public class name (e.g., Main.java).",
+        tip: "Use .equals() to compare String values in Java—never ==.",
+        rows: [
+          ["public static void main(String[] args)", "Entry point of every Java program"],
+          ["int / double / boolean / String", "Common primitive and reference types"],
+          ["Scanner sc = new Scanner(System.in);", "Reads user input from console"],
+          ["str1.equals(str2)", "Compares string contents accurately"]
+        ],
+        runnable: false,
+        code: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter lab code: ");
+        String code = sc.nextLine();
+        System.out.println("Connected to: " + code);
+        sc.close();
+    }
+}`
+      },
+      {
+        lang: "Java",
+        title: "2. OOP: Classes, Constructors & Encapsulation",
+        summary: "Encapsulate fields as private and expose clean constructors and getter/setter methods.",
+        tip: "Override toString() in your model classes so System.out.println(obj) prints readable details.",
+        rows: [
+          ["private String name;", "Restricts direct external field access"],
+          ["public Student(String name)", "Constructor initializing new objects"],
+          ["this.name = name;", "Refers to current object instance"],
+          ["@Override public String toString()", "Custom string representation of object"]
+        ],
+        runnable: false,
+        code: `public class Student {
+    private String name;
+    private int grade;
+
+    public Student(String name, int grade) {
+        this.name = name;
+        this.grade = grade;
+    }
+
+    public boolean isPassed() { return grade >= 75; }
+
+    @Override
+    public String toString() {
+        return name + " (" + grade + ")";
+    }
+}`
+      },
+      {
+        lang: "Java",
+        title: "3. ArrayList, HashMap & Loops",
+        summary: "java.util provides resizable lists (ArrayList) and fast key-value lookup tables (HashMap).",
+        tip: "Use wrapper classes like Integer and Double inside generics (ArrayList<Integer>).",
+        rows: [
+          ["ArrayList<String> list = new ArrayList<>();", "Resizable ordered list"],
+          ["list.add('HTML'); list.get(0);", "Adds and retrieves elements"],
+          ["HashMap<String, Integer> map = new HashMap<>();", "Key-value hash table"],
+          ["map.put('PC1', 1); map.getOrDefault('PC2', 0);", "Inserts and safely reads entries"]
+        ],
+        runnable: false,
+        code: `import java.util.*;
+
+public class CollectionsDemo {
+    public static void main(String[] args) {
+        ArrayList<String> modules = new ArrayList<>(List.of("HTML", "CSS", "Java"));
+        HashMap<String, Integer> scores = new HashMap<>();
+        scores.put("Ana", 95);
+        scores.put("Ben", 84);
+
+        for (String m : modules) System.out.println("Module: " + m);
+        System.out.println("Ana's score: " + scores.get("Ana"));
+    }
+}`
+      },
+      {
+        lang: "Java",
+        title: "4. Exception Handling & Local File I/O",
+        summary: "Use try-with-resources and java.nio.file.Files to read and write local files cleanly.",
+        tip: "Files.writeString() and Files.readString() (Java 11+) handle small text files in a single line.",
+        rows: [
+          ["try { ... } catch (IOException e)", "Handles file read/write exceptions"],
+          ["Path p = Path.of('notes.txt');", "Represents a cross-platform file path"],
+          ["Files.writeString(p, text);", "Writes text directly to disk"],
+          ["Files.readString(p);", "Reads entire file content into a String"]
+        ],
+        runnable: false,
+        code: `import java.nio.file.*;
+import java.io.IOException;
+
+public class FileDemo {
+    public static void main(String[] args) {
+        Path file = Path.of("comlab_log.txt");
+        try {
+            Files.writeString(file, "Offline session verified.\n");
+            System.out.println(Files.readString(file));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}`
+      },
+
+      // ==================== Git & CLI (4 Topics) ====================
+      {
+        lang: "Git & CLI",
+        title: "1. Essential Git Workflow (Init, Add, Commit, Push)",
+        summary: "Track project history offline with Git and sync updates to GitHub whenever internet is available.",
+        tip: "Always run git status before committing so you don't accidentally commit temporary zip or build folders.",
+        rows: [
+          ["git status", "Shows modified, staged, and untracked files"],
+          ["git add .", "Stages all new and changed files for commit"],
+          ["git commit -m 'Message'", "Saves a permanent snapshot in local Git history"],
+          ["git push origin main", "Uploads local commits to GitHub main branch"],
+          ["git pull origin main", "Downloads latest commits from GitHub"]
+        ],
+        runnable: false,
+        code: `# Check changes, stage, commit, and push
+git status
+git add index.html
+git commit -m "Expand ComLab offline reference content"
+git push origin main`
+      },
+      {
+        lang: "Git & CLI",
+        title: "2. Branching, Logs & Undoing Mistakes",
+        summary: "Inspect commit history, switch branches, or discard accidental edits safely.",
+        tip: "Use git log --oneline -n 10 for a compact view of your last 10 commits.",
+        rows: [
+          ["git log --oneline -n 10", "Displays concise recent commit history"],
+          ["git checkout -b feature-ui", "Creates and switches to a new branch"],
+          ["git restore file.html", "Discards unstaged local edits in a file"],
+          ["git diff", "Shows exact line-by-line unstaged changes"]
+        ],
+        runnable: false,
+        code: `git log --oneline -n 5
+git diff index.html`
+      },
+      {
+        lang: "Git & CLI",
+        title: "3. Linux / Codespace Terminal File Commands",
+        summary: "Navigate folders, inspect files, search text, and create USB-ready ZIP archives from the terminal.",
+        tip: "Use zip -r bundle.zip folder/ to package an entire offline project into one downloadable archive.",
+        rows: [
+          ["ls -la", "Lists all files including hidden files (.gitignore)"],
+          ["mkdir -p dir/sub", "Creates nested directories"],
+          ["cp -r src/ dest/", "Copies folders recursively"],
+          ["rm -rf folder/", "Deletes a folder and all its contents permanently"],
+          ["grep -rn 'keyword' .", "Searches text recursively across project files"],
+          ["zip -r usb-pack.zip folder/", "Compresses folder into a portable ZIP file"]
+        ],
+        runnable: false,
+        code: `# Package offline files into a single USB zip archive
+zip -r comlab-usb-pack.zip index.html
+ls -lh comlab-usb-pack.zip`
+      },
+      {
+        lang: "Git & CLI",
+        title: "4. Local Offline Web Server (Python HTTP Server)",
+        summary: "If a project uses fetch() or ES modules that require http:// instead of file://, start a zero-install local server offline.",
+        tip: "Python's built-in http.server works completely offline on Windows, Linux, and macOS.",
+        rows: [
+          ["python3 -m http.server 8080", "Serves current folder at http://localhost:8080"],
+          ["php -S localhost:8000", "Starts built-in PHP local development server"],
+          ["Ctrl + C", "Stops the running local server in terminal"]
+        ],
+        runnable: false,
+        code: `# Run inside your USB folder on any PC with Python installed:
+python3 -m http.server 8080
+# Then open http://localhost:8080 in any browser offline`
+      }
+    ];
+
+    const languages = [...new Set(REFERENCE_DATA.map(item => item.lang))];
+    let currentLang = languages[0];
+    let currentIndex = 0;
+
+    const langBar = document.getElementById("langBar");
+    const topicList = document.getElementById("topicList");
+    const sidebarHeader = document.getElementById("sidebarHeader");
+    const lessonCard = document.getElementById("lessonCard");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderLangBar() {
+      langBar.innerHTML = "";
+      languages.forEach(lang => {
+        const btn = document.createElement("button");
+        btn.textContent = lang;
+        if (lang === currentLang && !searchInput.value.trim()) {
+          btn.classList.add("active");
+        }
+        btn.onclick = () => {
+          searchInput.value = "";
+          currentLang = lang;
+          const idx = REFERENCE_DATA.findIndex(item => item.lang === lang);
+          if (idx !== -1) currentIndex = idx;
+          renderLangBar();
+          renderSidebar();
+          renderLesson(currentIndex);
+        };
+        langBar.appendChild(btn);
+      });
+    }
+
+    function renderSidebar() {
+      const query = searchInput.value.trim().toLowerCase();
+      topicList.innerHTML = "";
+
+      const matched = REFERENCE_DATA
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (!query) return item.lang === currentLang;
+          return (
+            item.title.toLowerCase().includes(query) ||
+            item.lang.toLowerCase().includes(query) ||
+            item.summary.toLowerCase().includes(query) ||
+            item.code.toLowerCase().includes(query) ||
+            item.rows.some(([k, v]) => k.toLowerCase().includes(query) || v.toLowerCase().includes(query))
+          );
+        });
+
+      sidebarHeader.textContent = query
+        ? `Search Matches (${matched.length} of ${REFERENCE_DATA.length})`
+        : `${currentLang} (${matched.length} Topics)`;
+
+      if (matched.length === 0) {
+        topicList.innerHTML = `<div style="padding:12px 16px; color:#94a3b8; font-size:13px;">No matching topics found.</div>`;
+        return;
+      }
+
+      if (query && !matched.some(m => m.idx === currentIndex)) {
+        currentIndex = matched[0].idx;
+        renderLesson(currentIndex);
+      }
+
+      matched.forEach(({ item, idx }) => {
+        const btn = document.createElement("button");
+        btn.textContent = query ? `[${item.lang}] ${item.title}` : item.title;
+        if (idx === currentIndex) btn.classList.add("active");
+        btn.onclick = () => {
+          currentIndex = idx;
+          currentLang = item.lang;
+          renderSidebar();
+          renderLesson(idx);
+        };
+        topicList.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderLesson(idx) {
+      const topic = REFERENCE_DATA[idx];
+      if (!topic) return;
+
+      const tableRows = topic.rows
+        .map(([syntax, desc]) => `<tr><td><code class="inline">${escapeHtml(syntax)}</code></td><td>${escapeHtml(desc)}</td></tr>`)
+        .join("");
+
+      const tipHtml = topic.tip
+        ? `<div class="tip-box"><strong>Pro Tip:</strong> ${escapeHtml(topic.tip)}</div>`
+        : "";
+
+      const tryBtn = topic.runnable
+        ? `<button class="btn" id="tryItBtn">Try it Yourself (Offline) &raquo;</button>`
+        : "";
+
+      lessonCard.innerHTML = `
+        <div class="nav-pager">
+          <button class="btn btn-secondary" id="prevTopicBtn" ${idx === 0 ? "disabled" : ""}>&laquo; Previous</button>
+          <span style="font-size:12.5px; color:var(--muted); font-weight:600;">Topic ${idx + 1} of ${REFERENCE_DATA.length}</span>
+          <button class="btn" id="nextTopicBtn" ${idx === REFERENCE_DATA.length - 1 ? "disabled" : ""}>Next &raquo;</button>
+        </div>
+        <span class="topic-meta">${escapeHtml(topic.lang)} Reference</span>
+        <h2>${escapeHtml(topic.title)}</h2>
+        <p>${escapeHtml(topic.summary)}</p>
+        ${tipHtml}
+        <table>
+          <thead>
+            <tr><th>Syntax / Command</th><th>Description</th></tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+        <div class="example-box">
+          <h3>Complete Code Example</h3>
+          <pre id="activeCodeBlock">${escapeHtml(topic.code)}</pre>
+          <div class="example-actions">
+            ${tryBtn}
+            <button class="btn btn-secondary" id="copyCodeBtn">Copy Code</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("prevTopicBtn").onclick = () => {
+        if (currentIndex > 0) {
+          currentIndex--;
+          currentLang = REFERENCE_DATA[currentIndex].lang;
+          renderLangBar();
+          renderSidebar();
+          renderLesson(currentIndex);
+        }
+      };
+
+      document.getElementById("nextTopicBtn").onclick = () => {
+        if (currentIndex < REFERENCE_DATA.length - 1) {
+          currentIndex++;
+          currentLang = REFERENCE_DATA[currentIndex].lang;
+          renderLangBar();
+          renderSidebar();
+          renderLesson(currentIndex);
+        }
+      };
+
+      document.getElementById("copyCodeBtn").onclick = () => {
+        navigator.clipboard?.writeText(topic.code);
+        const btn = document.getElementById("copyCodeBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy Code"), 1400);
+      };
+
+      const tryItBtn = document.getElementById("tryItBtn");
+      if (tryItBtn) {
+        tryItBtn.onclick = () => openSandbox(topic.code);
+      }
+    }
+
+    const sandboxModal = document.getElementById("sandboxModal");
+    const sandboxCode = document.getElementById("sandboxCode");
+    const sandboxFrame = document.getElementById("sandboxFrame");
+
+    function openSandbox(initialCode) {
+      sandboxCode.value = initialCode;
+      sandboxFrame.srcdoc = initialCode;
+      sandboxModal.classList.add("open");
+    }
+
+    document.getElementById("runSandboxBtn").onclick = () => {
+      sandboxFrame.srcdoc = sandboxCode.value;
+    };
+    document.getElementById("closeSandboxBtn").onclick = () => {
+      sandboxModal.classList.remove("open");
+    };
+
+    document.getElementById("themeBtn").onclick = (e) => {
+      document.body.classList.toggle("dark");
+      e.target.textContent = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+    };
+
+    document.getElementById("downloadBtn").onclick = () => {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ComLab-Complete-Offline-Reference.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    };
+
+    searchInput.addEventListener("input", () => {
+      renderLangBar();
+      renderSidebar();
+    });
+
+    renderLangBar();
+    renderSidebar();
+    renderLesson(currentIndex);
+  </script>
+</body>
+</html>
